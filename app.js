@@ -8,7 +8,8 @@ const state = {
   theme: "dark",
   color: "#6fe6d8",
   paint: {},
-  history: []
+  history: [],
+  triage: { step: 0, answers: {}, list: false, focus: false }
 };
 
 const localeNames = { en: "English", hi: "हिंदी" };
@@ -504,6 +505,25 @@ const i18n = {
     callNow: "Call 112",
     dontLabel: "Don't:",
     aidNote: "General guidance, not medical advice. For anything life-threatening, call 112 first.",
+    aidTriageTitle: "Three questions first",
+    aidTriageDone: "3 of 3 answered",
+    aidResultTitle: "Your next step",
+    aidQ1: "Is the person awake and responding?",
+    aidQ1Hint: "Shake their shoulders and shout. Do they answer, move, or open their eyes?",
+    aidQ2: "Are they breathing normally?",
+    aidQ2Hint: "Watch the chest for 10 seconds. Normal breathing is quiet and steady - gasping, or nothing at all, is not normal.",
+    aidQ3: "Is there heavy bleeding that will not stop?",
+    aidQ3Hint: "Blood that soaks through a cloth, spurts, or keeps coming through pressure.",
+    aidYes: "Yes",
+    aidNo: "No",
+    aidUnsure: "Not sure",
+    aidUnsureHint: "Not sure counts as the cautious answer.",
+    aidReset: "Start the questions again",
+    aidShowAll: "All 12 first-aid cards",
+    aidHideAll: "Hide the card list",
+    aidResultNote: "These three checks do not diagnose anything. If you are still worried, call 112.",
+    aidClearTitle: "None of the three checks found a life threat",
+    aidClearBody: "That is not the same as \"nothing is wrong\". If something still feels wrong, choose what happened from the list below, or call 112.",
     aidNewsTitle: "News and research",
     aidNewsSub: "Picked from sources worth trusting, each with the month it was last checked. A reading list, not a live feed.",
     aidVideoTitle: "Watch and learn",
@@ -1035,6 +1055,25 @@ const i18n = {
     callNow: "112 पर कॉल",
     dontLabel: "न करें:",
     aidNote: "यह सामान्य मार्गदर्शन है, डॉक्टरी सलाह नहीं। जान का खतरा हो तो पहले 112 पर कॉल करें।",
+    aidTriageTitle: "पहले तीन सवाल",
+    aidTriageDone: "3 में से 3 जवाब",
+    aidResultTitle: "आपका अगला कदम",
+    aidQ1: "क्या व्यक्ति होश में है और जवाब दे रहा है?",
+    aidQ1Hint: "कंधे थपथपाएँ और आवाज़ दें। क्या वे जवाब देते हैं, हिलते हैं या आँखें खोलते हैं?",
+    aidQ2: "क्या साँस सामान्य आ रही है?",
+    aidQ2Hint: "10 सेकंड तक सीना देखें। सामान्य साँस शांत और बराबर होती है - हाँफना, या साँस बिलकुल न आना, सामान्य नहीं है।",
+    aidQ3: "क्या खून इतना बह रहा है कि रुक नहीं रहा?",
+    aidQ3Hint: "खून कपड़े से रिस आए, उछल कर निकले, या दबाने के बाद भी बहता रहे।",
+    aidYes: "हाँ",
+    aidNo: "नहीं",
+    aidUnsure: "पता नहीं",
+    aidUnsureHint: "पता नहीं चुनने पर सावधान वाला जवाब माना जाता है।",
+    aidReset: "सवाल फिर से शुरू करें",
+    aidShowAll: "सभी 12 प्राथमिक चिकित्सा कार्ड",
+    aidHideAll: "कार्ड सूची छिपाएँ",
+    aidResultNote: "इन तीन जाँचों से किसी बीमारी का पता नहीं चलता। फिर भी डर लगे तो 112 पर कॉल करें।",
+    aidClearTitle: "तीनों जाँचों में जान का खतरा नहीं मिला",
+    aidClearBody: "इसका मतलब यह नहीं कि \"कुछ भी गड़बड़ नहीं है\"। कुछ ठीक न लगे तो नीचे सूची से स्थिति चुनें, या 112 पर कॉल करें।",
     aidNewsTitle: "समाचार और शोध",
     aidNewsSub: "भरोसेमंद स्रोतों से चुनी बातें, हर एक पर जाँच का महीना लिखा है। यह पढ़ने की सूची है, लाइव फीड नहीं।",
     aidVideoTitle: "देखें और सीखें",
@@ -1769,6 +1808,24 @@ const AID_CASES = [
     dontHi: "तुरंत बैठाएँ या खड़ा न करें।"
   }
 ];
+
+const TRIAGE_QUESTIONS = [
+  { key: "awake", q: "aidQ1", hint: "aidQ1Hint", cautious: false },
+  { key: "breathing", q: "aidQ2", hint: "aidQ2Hint", cautious: false },
+  { key: "bleeding", q: "aidQ3", hint: "aidQ3Hint", cautious: true }
+];
+
+// Airway and breathing first, then bleeding, then an unresponsive but
+// breathing person, then the honest "none of these" answer.
+function triageOutcome(answers) {
+  if (!("awake" in answers) || !("breathing" in answers) || !("bleeding" in answers)) {
+    return null;
+  }
+  if (!answers.breathing) return answers.awake ? "choking" : "cpr";
+  if (answers.bleeding) return "bleeding";
+  if (!answers.awake) return "fainting";
+  return "clear";
+}
 
 const NAV_ITEMS = [
   { href: "#/need", labelKey: "navNeedHelp", icon: "info" },
@@ -3847,6 +3904,9 @@ function contactHtml(dict, state) {
 }
 
 function aidHtml(dict, state) {
+  const triage = state.triage;
+  const outcome = triageOutcome(triage.answers);
+  const showList = triage.list || outcome === "clear";
   const groupTitles = {
     breathing: dict.aidBreathing,
     bleeding: dict.aidBleeding,
@@ -3858,6 +3918,7 @@ function aidHtml(dict, state) {
       ${backLink(dict, state)}
       <h1 class="card-title">${dict.aidTitle}</h1>
       <p class="card-sub">${dict.aidSub}</p>
+      ${aidTriage(dict, state)}
       <section class="cpr-card" id="cpr-card" aria-labelledby="cpr-heading">
         <h2 class="group-title" id="cpr-heading">${escapeHtml(dict.cprTitle)}</h2>
         <p class="hint-line">${escapeHtml(dict.cprSub)}</p>
@@ -3870,28 +3931,33 @@ function aidHtml(dict, state) {
         <button type="button" class="btn btn-ghost" id="cpr-continue" hidden>${escapeHtml(dict.cprContinue)}</button>
         <p class="hint-line">${escapeHtml(dict.cprNote)}</p>
       </section>
-      ${AID_GROUPS.map(g => {
-        const items = AID_CASES.filter(c => c.group === g);
-        if (!items.length) return "";
-        return `
-          <div class="aid-group">
-            <h2 class="group-title">${escapeHtml(groupTitles[g])}</h2>
-            ${items.map(c => aidCase(dict, state, c)).join("")}
-          </div>
-        `;
-      }).join("")}
+      <div class="aid-list-head">
+        <button type="button" class="btn btn-ghost btn-full" id="aid-list-toggle" aria-expanded="${showList}" aria-controls="aid-list">${escapeHtml(showList ? dict.aidHideAll : dict.aidShowAll)}</button>
+      </div>
+      <div class="aid-all" id="aid-list"${showList ? "" : " hidden"}>
+        ${AID_GROUPS.map(g => {
+          const items = AID_CASES.filter(c => c.group === g);
+          if (!items.length) return "";
+          return `
+            <div class="aid-group">
+              <h2 class="group-title">${escapeHtml(groupTitles[g])}</h2>
+              ${items.map(c => aidCase(dict, state, c)).join("")}
+            </div>
+          `;
+        }).join("")}
+      </div>
       <p class="hint-line">${dict.aidNote}</p>
       <a class="text-link" href="#/emergency">${dict.emergencyTab}</a>
     </section>
   `;
 }
 
-function aidCase(dict, state, c) {
+function aidCase(dict, state, c, open) {
   const title = state.locale === "hi" ? c.titleHi : c.titleEn;
   const steps = state.locale === "hi" ? c.stepsHi : c.stepsEn;
   const dont = state.locale === "hi" ? c.dontHi : c.dontEn;
   return `
-    <details class="aid-card">
+    <details class="aid-card"${open ? " open" : ""}>
       <summary class="aid-summary">
         <span class="aid-title">${escapeHtml(title)}</span>
         ${c.callNow ? `<span class="aid-flag">${dict.callNow}</span>` : ""}
@@ -3904,6 +3970,102 @@ function aidCase(dict, state, c) {
       </div>
     </details>
   `;
+}
+
+function aidTriage(dict, state) {
+  const triage = state.triage;
+  const step = Math.min(triage.step, TRIAGE_QUESTIONS.length);
+  const outcome = triageOutcome(triage.answers);
+
+  if (outcome === "clear") {
+    return `
+      <section class="triage-card triage-result" aria-labelledby="triage-heading">
+        <p class="triage-step">${escapeHtml(dict.aidTriageDone)}</p>
+        <h2 class="group-title" id="triage-heading" tabindex="-1">${escapeHtml(dict.aidClearTitle)}</h2>
+        <p class="body-copy">${escapeHtml(dict.aidClearBody)}</p>
+        <div class="triage-actions">
+          <a class="btn btn-primary" href="tel:112">${escapeHtml(dict.callNow)}</a>
+          <button type="button" class="btn btn-ghost" data-triage="reset">${escapeHtml(dict.aidReset)}</button>
+        </div>
+        <p class="hint-line">${escapeHtml(dict.aidResultNote)}</p>
+      </section>
+    `;
+  }
+
+  if (outcome) {
+    const matched = AID_CASES.find(c => c.id === outcome);
+    return `
+      <section class="triage-card triage-result" aria-labelledby="triage-heading">
+        <p class="triage-step">${escapeHtml(dict.aidTriageDone)}</p>
+        <h2 class="group-title" id="triage-heading" tabindex="-1">${escapeHtml(dict.aidResultTitle)}</h2>
+        ${aidCase(dict, state, matched, true)}
+        <div class="triage-actions">
+          <a class="btn btn-primary" href="tel:112">${escapeHtml(dict.callNow)}</a>
+          <button type="button" class="btn btn-ghost" data-triage="reset">${escapeHtml(dict.aidReset)}</button>
+        </div>
+        <p class="hint-line">${escapeHtml(dict.aidResultNote)}</p>
+      </section>
+    `;
+  }
+
+  const q = TRIAGE_QUESTIONS[step];
+  return `
+    <section class="triage-card" id="triage-card" aria-labelledby="triage-heading">
+      <p class="triage-step">${escapeHtml(dict.aidTriageTitle)} &middot; ${step + 1} / ${TRIAGE_QUESTIONS.length}</p>
+      <h2 class="group-title" id="triage-heading" tabindex="-1">${escapeHtml(dict[q.q])}</h2>
+      <p class="hint-line">${escapeHtml(dict[q.hint])}</p>
+      <div class="triage-answers">
+        <button type="button" class="btn btn-primary" data-triage="yes">${escapeHtml(dict.aidYes)}</button>
+        <button type="button" class="btn btn-ghost" data-triage="no">${escapeHtml(dict.aidNo)}</button>
+      </div>
+      <button type="button" class="triage-link" data-triage="unsure">${escapeHtml(dict.aidUnsure)}</button>
+      <p class="hint-line">${escapeHtml(dict.aidUnsureHint)}</p>
+      ${step > 0 ? `<button type="button" class="triage-link" data-triage="reset">${escapeHtml(dict.aidReset)}</button>` : ""}
+    </section>
+  `;
+}
+
+function wireTriage(dict, state) {
+  const triage = state.triage;
+  if (!triage) return;
+
+  document.querySelectorAll("[data-triage]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const action = btn.getAttribute("data-triage");
+      if (CPR.running) cprStop();
+      if (action === "reset") {
+        triage.step = 0;
+        triage.answers = {};
+        triage.focus = true;
+        render();
+        return;
+      }
+      const q = TRIAGE_QUESTIONS[triage.step];
+      if (!q) return;
+      triage.answers[q.key] = action === "unsure" ? q.cautious : action === "yes";
+      triage.step = Math.min(triage.step + 1, TRIAGE_QUESTIONS.length);
+      triage.focus = true;
+      render();
+    });
+  });
+
+  const toggle = document.getElementById("aid-list-toggle");
+  const list = document.getElementById("aid-list");
+  if (toggle && list) {
+    toggle.addEventListener("click", () => {
+      const open = list.hasAttribute("hidden");
+      if (open) list.removeAttribute("hidden");
+      else list.setAttribute("hidden", "");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.textContent = open ? dict.aidHideAll : dict.aidShowAll;
+    });
+  }
+
+  if (triage.focus) {
+    triage.focus = false;
+    const heading = document.getElementById("triage-heading");
+    if (heading) heading.focus();
+  }
 }
 
 function researchHtml(dict, state) {
@@ -5336,6 +5498,7 @@ function wireScreen(screen, dict, state) {
 
   if (screen === "aid") {
     wireCpr();
+    wireTriage(dict, state);
   }
 
   if (screen === "sketch") {
