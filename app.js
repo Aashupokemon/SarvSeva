@@ -524,6 +524,27 @@ const i18n = {
     aidResultNote: "These three checks do not diagnose anything. If you are still worried, call 112.",
     aidClearTitle: "None of the three checks found a life threat",
     aidClearBody: "That is not the same as \"nothing is wrong\". If something still feels wrong, choose what happened from the list below, or call 112.",
+    aidTimerStop: "Stop",
+    aidTimerRestart: "Start again",
+    aidTimerSince: "Running since",
+    aidTimerBurnsStart: "Start the 20-minute cooling",
+    aidTimerBurnsIdle: "Cool under cool running water for 20 minutes.",
+    aidTimerBurnsHalf: "10 minutes done, 10 more to go.",
+    aidTimerBurnsFive: "5 minutes left.",
+    aidTimerBurnsDone: "20 minutes done. Cover the burn loosely and keep them warm.",
+    aidTimerTournStart: "Start the tourniquet clock",
+    aidTimerTournIdle: "Write down the time the tourniquet went on, and tell the hospital.",
+    aidTimerTournTen: "10 minutes since the tourniquet went on.",
+    aidTimerTournThirty: "30 minutes since the tourniquet went on. Tell the hospital this time.",
+    aidTimerTournHour: "One hour since the tourniquet went on.",
+    aidTimerFitStart: "Start the fit timer",
+    aidTimerFitIdle: "Time the fit. Over 5 minutes means call 112.",
+    aidTimerFitThree: "3 minutes.",
+    aidTimerFitFive: "5 minutes - call 112 now.",
+    aidTimerStillStart: "Start the stillness clock",
+    aidTimerStillIdle: "Note the time of the bite and keep the limb still.",
+    aidTimerStillFive: "5 minutes. Keep the limb still and below the heart.",
+    aidTimerStillFifteen: "15 minutes. Stay still and get to a hospital.",
     aidNewsTitle: "News and research",
     aidNewsSub: "Picked from sources worth trusting, each with the month it was last checked. A reading list, not a live feed.",
     aidVideoTitle: "Watch and learn",
@@ -1074,6 +1095,27 @@ const i18n = {
     aidResultNote: "इन तीन जाँचों से किसी बीमारी का पता नहीं चलता। फिर भी डर लगे तो 112 पर कॉल करें।",
     aidClearTitle: "तीनों जाँचों में जान का खतरा नहीं मिला",
     aidClearBody: "इसका मतलब यह नहीं कि \"कुछ भी गड़बड़ नहीं है\"। कुछ ठीक न लगे तो नीचे सूची से स्थिति चुनें, या 112 पर कॉल करें।",
+    aidTimerStop: "रोकें",
+    aidTimerRestart: "फिर शुरू करें",
+    aidTimerSince: "शुरू हुआ",
+    aidTimerBurnsStart: "20 मिनट की ठंडक शुरू करें",
+    aidTimerBurnsIdle: "जले हिस्से को 20 मिनट ठंडे बहते पानी में रखें।",
+    aidTimerBurnsHalf: "10 मिनट पूरे, 10 बाकी।",
+    aidTimerBurnsFive: "5 मिनट बाकी।",
+    aidTimerBurnsDone: "20 मिनट पूरे। जले हिस्से को ढीला ढकें और गर्म रखें।",
+    aidTimerTournStart: "टूर्निकेट घड़ी शुरू करें",
+    aidTimerTournIdle: "टूर्निकेट बाँधने का समय लिखें और अस्पताल को बताएँ।",
+    aidTimerTournTen: "टूर्निकेट बँधे 10 मिनट हो गए।",
+    aidTimerTournThirty: "टूर्निकेट बँधे 30 मिनट। यह समय अस्पताल को बताएँ।",
+    aidTimerTournHour: "टूर्निकेट बँधे एक घंटा हो गया।",
+    aidTimerFitStart: "दौरे का समय शुरू करें",
+    aidTimerFitIdle: "दौरे का समय देखें। 5 मिनट से ज़्यादा हो तो 112।",
+    aidTimerFitThree: "तीन मिनट।",
+    aidTimerFitFive: "पाँच मिनट - अभी 112 पर कॉल करें।",
+    aidTimerStillStart: "स्थिरता घड़ी शुरू करें",
+    aidTimerStillIdle: "काटने का समय याद रखें और अंग स्थिर रखें।",
+    aidTimerStillFive: "5 मिनट। अंग स्थिर और दिल से नीचे रखें।",
+    aidTimerStillFifteen: "15 मिनट। स्थिर रहें और अस्पताल पहुँचें।",
     aidNewsTitle: "समाचार और शोध",
     aidNewsSub: "भरोसेमंद स्रोतों से चुनी बातें, हर एक पर जाँच का महीना लिखा है। यह पढ़ने की सूची है, लाइव फीड नहीं।",
     aidVideoTitle: "देखें और सीखें",
@@ -1639,18 +1681,20 @@ const AID_CASES = [
       "Press hard on the wound with a clean cloth or gauze, and keep pressing.",
       "If blood soaks through, add another cloth on top - do not remove the first one.",
       "Raise the injured part above the level of the heart if you can.",
-      "Call 112 if it is spurting, will not stop after 10 minutes of pressure, or the wound is deep.",
+      "Still pouring from an arm or leg: tie a tourniquet - a cloth or belt at least 5 cm wide - high above the wound, tight until bleeding stops.",
+      "Call 112 if it is spurting, will not stop after 10 minutes of pressure, the wound is deep, or you had to put a tourniquet on.",
       "Keep them lying down and warm."
     ],
     stepsHi: [
       "साफ़ कपड़े या गॉज़ से घाव पर ज़ोर से दबाएँ, दबाव बनाए रखें।",
       "खून रिस आए तो ऊपर से दूसरा कपड़ा रखें - पहला न हटाएँ।",
       "हो सके तो घायल हिस्से को दिल से ऊँचा रखें।",
-      "खून फुहार में निकले, 10 मिनट दबाने पर भी न रुके, या घाव गहरा हो तो 112 पर कॉल करें।",
+      "हाथ या पैर से खून बहता रहे: घाव के ऊपर कम से कम 5 सेमी चौड़ी पट्टी कसकर बाँधें (टूर्निकेट), बहना रुकने तक।",
+      "खून फुहार में निकले, 10 मिनट दबाने पर भी न रुके, घाव गहरा हो, या टूर्निकेट बाँधना पड़ा हो तो 112 पर कॉल करें।",
       "उन्हें लिटाए रखें और गर्म रखें।"
     ],
-    dontEn: "Do not pull out anything stuck in the wound - press around it instead.",
-    dontHi: "घाव में धँसी चीज़ न खींचें - उसके आसपास दबाएँ।"
+    dontEn: "Do not pull out anything stuck in the wound - press around it instead. Never loosen a tourniquet once it is on.",
+    dontHi: "घाव में धँसी चीज़ न खींचें - उसके आसपास दबाएँ। बँधा टूर्निकेट ढीला न करें।"
   },
   {
     id: "fracture",
@@ -3918,6 +3962,7 @@ function aidHtml(dict, state) {
       ${backLink(dict, state)}
       <h1 class="card-title">${dict.aidTitle}</h1>
       <p class="card-sub">${dict.aidSub}</p>
+      <p class="sr-only" id="aid-announce" role="status" aria-live="polite"></p>
       ${aidTriage(dict, state)}
       <section class="cpr-card" id="cpr-card" aria-labelledby="cpr-heading">
         <h2 class="group-title" id="cpr-heading">${escapeHtml(dict.cprTitle)}</h2>
@@ -3967,8 +4012,24 @@ function aidCase(dict, state, c, open) {
           ${steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
         </ol>
         ${dont ? `<p class="aid-dont"><strong>${dict.dontLabel}</strong> ${escapeHtml(dont)}</p>` : ""}
+        ${aidTimerHtml(dict, c.id)}
       </div>
     </details>
+  `;
+}
+
+function aidTimerHtml(dict, cid) {
+  const cfg = AID_TIMERS[cid];
+  if (!cfg) return "";
+  return `
+    <div class="aid-timer" data-timer="${cid}">
+      <p class="aid-timer-time" id="aid-timer-${cid}">${escapeHtml(cfg.idleTime)}</p>
+      <p class="aid-timer-meta" id="aid-timer-meta-${cid}">${escapeHtml(dict[cfg.idleKey])}</p>
+      <div class="aid-timer-actions">
+        <button type="button" class="btn btn-primary" data-timer-start="${cid}">${escapeHtml(dict[cfg.startKey])}</button>
+        <button type="button" class="btn btn-ghost" data-timer-stop="${cid}" hidden>${escapeHtml(dict.aidTimerStop)}</button>
+      </div>
+    </div>
   `;
 }
 
@@ -5499,6 +5560,7 @@ function wireScreen(screen, dict, state) {
   if (screen === "aid") {
     wireCpr();
     wireTriage(dict, state);
+    wireAidTimers(dict, state);
   }
 
   if (screen === "sketch") {
@@ -5603,6 +5665,58 @@ const CPR_BEAT_MS = 60000 / 110;
 const CPR_BREATH_MS = 1200;          // one calm rescue breath
 const CPR_BREATH_TIMEOUT_MS = 6000;  // two breaths plus time to reposition hands
 const CPR = { running: false, timer: 0, ctx: null, beat: 0, cycle: 1, phase: "push" };
+
+/* Timer cards: the four first-aid steps that have a real deadline. `marks`
+   are seconds elapsed since the clock started, in both directions - a
+   countdown fires them as the time runs out, a count-up as it passes. */
+const AID_TIMERS = {
+  burns: {
+    dir: "down",
+    total: 20 * 60000,
+    idleTime: "20:00",
+    startKey: "aidTimerBurnsStart",
+    idleKey: "aidTimerBurnsIdle",
+    doneKey: "aidTimerBurnsDone",
+    marks: [
+      { at: 10 * 60000, key: "aidTimerBurnsHalf" },
+      { at: 15 * 60000, key: "aidTimerBurnsFive" },
+      { at: 20 * 60000, key: "aidTimerBurnsDone" }
+    ]
+  },
+  bleeding: {
+    dir: "up",
+    idleTime: "00:00",
+    startKey: "aidTimerTournStart",
+    idleKey: "aidTimerTournIdle",
+    marks: [
+      { at: 10 * 60000, key: "aidTimerTournTen" },
+      { at: 30 * 60000, key: "aidTimerTournThirty" },
+      { at: 60 * 60000, key: "aidTimerTournHour" }
+    ]
+  },
+  seizure: {
+    dir: "up",
+    idleTime: "00:00",
+    startKey: "aidTimerFitStart",
+    idleKey: "aidTimerFitIdle",
+    marks: [
+      { at: 3 * 60000, key: "aidTimerFitThree" },
+      { at: 5 * 60000, key: "aidTimerFitFive" }
+    ]
+  },
+  snakebite: {
+    dir: "up",
+    idleTime: "00:00",
+    startKey: "aidTimerStillStart",
+    idleKey: "aidTimerStillIdle",
+    marks: [
+      { at: 5 * 60000, key: "aidTimerStillFive" },
+      { at: 15 * 60000, key: "aidTimerStillFifteen" }
+    ]
+  }
+};
+
+const AID_CLOCKS = {};
 
 const CPR_NUMBERS = {
   en: ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
@@ -5953,6 +6067,168 @@ function cprStop() {
     }
   }
   cprPaint();
+}
+
+/* ------------------------------------------------------------------
+   First-aid timers
+
+   Burn cooling, a tourniquet, a fit and a snakebite all have a deadline,
+   and every one of them is easy to lose track of with your hands full.
+   The clock runs off wall-clock time so a locked screen or a language
+   switch cannot drift it. Milestones take the same two channels the CPR
+   count uses: a chime from WebAudio, and a line in the page's polite live
+   region - which is speech for anyone using a screen reader, and a cue to
+   look for everyone else.
+   ------------------------------------------------------------------ */
+let aidClockTicker = 0;
+let aidAnnounceFlip = 0;
+
+function aidAnnounce(text) {
+  const live = document.getElementById("aid-announce");
+  if (!live || !text) return;
+  aidAnnounceFlip ^= 1;
+  live.textContent = aidAnnounceFlip ? text : text + "\u200B";
+}
+
+function aidChime(count) {
+  let ctx = CPR.ctx;
+  if (!ctx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    try {
+      ctx = new Ctx();
+      CPR.ctx = ctx;
+    } catch (err) {
+      return;
+    }
+  }
+  if (ctx.state === "suspended") {
+    const resumed = ctx.resume();
+    if (resumed && resumed.catch) resumed.catch(() => {});
+  }
+  const now = ctx.currentTime;
+  const beeps = Math.max(1, count || 1);
+  for (let i = 0; i < beeps; i += 1) {
+    const at = now + i * 0.24;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = beeps > 1 ? 760 : 880;
+    gain.gain.setValueAtTime(0.11, at);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.15);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + 0.17);
+  }
+}
+
+function aidClockFormat(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function aidClockWall(stamp) {
+  const d = new Date(stamp);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function aidClockElapsed(cid) {
+  const clk = AID_CLOCKS[cid];
+  if (!clk) return 0;
+  return (clk.running ? Date.now() : clk.endedAt) - clk.startedAt;
+}
+
+/* One function paints a card's clock, its line of copy and its two buttons,
+   so a re-render, a stop and a finished countdown cannot disagree. */
+function aidClockPaint(cid) {
+  const cfg = AID_TIMERS[cid];
+  const timeEl = document.getElementById(`aid-timer-${cid}`);
+  if (!cfg || !timeEl) return;
+  const dict = i18n[state.locale];
+  const metaEl = document.getElementById(`aid-timer-meta-${cid}`);
+  const startBtn = document.querySelector(`[data-timer-start="${cid}"]`);
+  const stopBtn = document.querySelector(`[data-timer-stop="${cid}"]`);
+  const clk = AID_CLOCKS[cid];
+  const elapsed = aidClockElapsed(cid);
+  timeEl.textContent = aidClockFormat(cfg.dir === "down" ? cfg.total - elapsed : elapsed);
+  timeEl.classList.toggle("is-done", !!(clk && clk.done));
+  if (metaEl) {
+    metaEl.textContent = !clk
+      ? dict[cfg.idleKey]
+      : clk.done
+        ? dict[cfg.doneKey]
+        : `${dict.aidTimerSince} ${aidClockWall(clk.startedAt)}`;
+  }
+  if (startBtn) {
+    startBtn.hidden = !!(clk && clk.running);
+    startBtn.textContent = clk ? dict.aidTimerRestart : dict[cfg.startKey];
+  }
+  if (stopBtn) stopBtn.hidden = !(clk && clk.running);
+}
+
+function aidClockTick() {
+  let running = 0;
+  Object.keys(AID_CLOCKS).forEach(cid => {
+    const clk = AID_CLOCKS[cid];
+    const cfg = AID_TIMERS[cid];
+    if (!clk || !cfg || !clk.running) return;
+    running += 1;
+    const elapsed = Date.now() - clk.startedAt;
+    const due = [];
+    cfg.marks.forEach((mark, index) => {
+      if (clk.fired[index] || elapsed < mark.at) return;
+      clk.fired[index] = true;
+      due.push(mark);
+      if (cfg.dir === "down" && mark.at >= cfg.total) {
+        clk.running = false;
+        clk.done = true;
+        clk.endedAt = clk.startedAt + cfg.total;
+      }
+    });
+    /* A backgrounded page is throttled, so several marks can come due at
+       once. Sound one chime and say the latest - not a burst of them. */
+    if (due.length) {
+      aidChime(clk.done ? 3 : 1);
+      aidAnnounce(i18n[state.locale][due[due.length - 1].key]);
+    }
+    aidClockPaint(cid);
+  });
+  if (!running && aidClockTicker) {
+    window.clearInterval(aidClockTicker);
+    aidClockTicker = 0;
+  }
+}
+
+/* Coming back to the page must not leave a deadline sitting unfired. */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && aidClockTicker) aidClockTick();
+});
+
+function aidClockStart(cid) {
+  AID_CLOCKS[cid] = { startedAt: Date.now(), running: true, done: false, endedAt: 0, fired: {} };
+  aidClockPaint(cid);
+  aidChime(1);
+  aidAnnounce(i18n[state.locale][AID_TIMERS[cid].idleKey]);
+  if (!aidClockTicker) aidClockTicker = window.setInterval(aidClockTick, 500);
+}
+
+function wireAidTimers(dict, state) {
+  document.querySelectorAll("[data-timer-start]").forEach(btn => {
+    btn.addEventListener("click", () => aidClockStart(btn.getAttribute("data-timer-start")));
+  });
+  document.querySelectorAll("[data-timer-stop]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const cid = btn.getAttribute("data-timer-stop");
+      const clk = AID_CLOCKS[cid];
+      if (!clk || !clk.running) return;
+      clk.running = false;
+      clk.endedAt = Date.now();
+      aidClockPaint(cid);
+    });
+  });
+  Object.keys(AID_CLOCKS).forEach(cid => aidClockPaint(cid));
 }
 
 function wireCpr() {
