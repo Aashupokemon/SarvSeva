@@ -2,7 +2,7 @@
    Caches the app shell and interface assets only. Audio and video are left
    to the network so their byte-range requests keep working. */
 
-const CACHE = "sarvseva-shell-v4";
+const CACHE = "sarvseva-shell-v5";
 
 const SHELL = [
   "./",
