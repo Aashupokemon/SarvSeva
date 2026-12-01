@@ -6095,7 +6095,7 @@ function cprStart() {
 }
 
 function cprStop() {
-  if (CPR.native) {
+  if (CPR.native || cprServiceRunning()) {
     try {
       window.SarvCpr.stop();
     } catch (err) {
@@ -6281,19 +6281,33 @@ function wireAidTimers(dict, state) {
   Object.keys(AID_CLOCKS).forEach(cid => aidClockPaint(cid));
 }
 
+/* The service can be started from a volume key, not just from this page, so
+   "is it running?" is always asked rather than remembered. */
+function cprServiceRunning() {
+  if (!CPR_NATIVE) return false;
+  try {
+    return !!window.SarvCpr.running();
+  } catch (err) {
+    return false;
+  }
+}
+
 /* What the Java service calls back into. The page owns the words; the service
    owns the clock. */
 window.__cprNative = {
   beat(beat, cycle) {
-    if (!CPR.native) return;
+    const started = !CPR.running;
+    CPR.native = true;
     CPR.running = true;
     CPR.phase = "push";
     CPR.beat = beat;
     CPR.cycle = cycle;
     cprPaint();
+    if (started) cprAnnounce(i18n[state.locale].cprStarted);
   },
   breath(cycle) {
-    if (!CPR.native) return;
+    CPR.native = true;
+    CPR.running = true;
     CPR.phase = "breath";
     CPR.cycle = cycle;
     cprPaint();
@@ -6322,13 +6336,7 @@ function wireCpr() {
   if (!toggle) return;
   if (CPR_NATIVE && !CPR.running) {
     /* Coming back to the page mid-arrest: the service is still counting. */
-    let live = false;
-    try {
-      live = window.SarvCpr.running();
-    } catch (err) {
-      live = false;
-    }
-    if (live) {
+    if (cprServiceRunning()) {
       CPR.native = true;
       CPR.running = true;
     }
