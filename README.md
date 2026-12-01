@@ -176,11 +176,12 @@ export ANDROID_JAR=/path/to/android-sdk/platforms/android-35/android.jar
 ./android/build.sh       # → android/SarvSeva.apk
 ```
 
-The wrapper does three things a browser tab cannot:
+The wrapper does four things a browser tab cannot:
 
 - **Keeps the app's own storage stable** by pinning the loopback port (47823) instead of using a random one.
 - **Hands off the outside world**: `tel:`, `sms:`, `mailto:` and `https:` links open in the right app, so a call button is really a call.
 - **Answers the WebView's location request** with the Android runtime permission, so "use my location" works for hospitals, stores and police stations.
+- **Keeps the CPR count alive with the screen off.** A browser tab loses its timers the moment it is hidden, so the 30:2 beat, the spoken numbers and the breath pause run in a media-playback foreground service with a partial wake lock (`CprService`, `CprEngine`). The screen is held on while counting; a tap on either volume key starts or stops the count on the first-aid page, and holding the key still changes the volume. The notification carries **Stop**, and **Continue** during the breath pause.
 
 Not built into the APK: any notion of a server. The app has none.
 
