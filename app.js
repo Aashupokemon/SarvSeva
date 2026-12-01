@@ -568,6 +568,8 @@ const i18n = {
     cprStarted: "Counting. 110 pushes a minute, 30 compressions then 2 breaths.",
     cprStopped: "Stopped.",
     cprKeyHint: "In the Android app, the volume keys start and stop this count - hold a key to change the volume instead. The count keeps going with the screen off.",
+    cprBarRunning: "CPR count running",
+    cprBarStop: "Stop the count",
     sketchTab: "Sketch",
     sketchTitle: "Sketch & colour",
     sketchSub: "Pick a drawing, choose a colour and fill the shapes. A quiet way to pass the time.",
@@ -1140,6 +1142,8 @@ const i18n = {
     cprStarted: "गिनती शुरू। 110 दबाव प्रति मिनट, 30 दबाव फिर 2 साँस।",
     cprStopped: "रुका।",
     cprKeyHint: "Android ऐप में वॉल्यूम बटन इस गिनती को शुरू और बंद करते हैं - आवाज़ बदलनी हो तो बटन दबाए रखें। स्क्रीन बंद होने पर भी गिनती चलती रहती है।",
+    cprBarRunning: "सीपीआर गिनती चल रही है",
+    cprBarStop: "गिनती रोकें",
     sketchTab: "स्केच",
     sketchTitle: "स्केच और रंग भरें",
     sketchSub: "एक चित्र चुनें, रंग चुनें और आकृतियाँ भरें। समय बिताने का एक शांत तरीका।",
@@ -2152,6 +2156,7 @@ function render() {
   });
   renderChrome(dict, state);
   syncTabbar(dict, state);
+  syncCprBar();
   if (state.screen !== lastRenderedScreen) {
     lastRenderedScreen = state.screen;
     window.scrollTo(0, 0);
@@ -6292,6 +6297,44 @@ function cprServiceRunning() {
   }
 }
 
+/* The count is controlled by a notification - which a person may have declined,
+   or swiped away. This bar is the in-app route back to it: it appears as soon as
+   the count runs while the first-aid page is not on screen, and carries the one
+   button that stops it. Nothing here is special-cased for the permission: the
+   bar is right whether or not a notification exists. */
+function syncCprBar() {
+  const bar = document.getElementById("cpr-bar");
+  if (!bar) return;
+  const running = CPR_NATIVE && (CPR.running || cprServiceRunning());
+  const show = running && state.screen !== "aid";
+  if (show) {
+    const dict = i18n[state.locale];
+    const text = document.getElementById("cpr-bar-text");
+    const stop = document.getElementById("cpr-bar-stop");
+    if (text) {
+      text.textContent = CPR.running
+        ? `${dict.cprBarRunning} \u00b7 ${dict.cprCycleLabel} ${Math.max(1, CPR.cycle)}`
+        : dict.cprBarRunning;
+    }
+    if (stop) stop.textContent = dict.cprBarStop;
+    document.getElementById("cpr-bar")?.setAttribute("aria-label", dict.cprBarRunning);
+  }
+  bar.hidden = !show;
+  document.body.classList.toggle("cpr-bar-on", show);
+}
+
+/* Wired once at load, because the bar lives outside the re-rendered screen.
+   The service can also be started by a volume key or stopped from the
+   notification, so the bar asks rather than remembers. */
+function wireCprBar() {
+  document.getElementById("cpr-bar-stop")?.addEventListener("click", () => {
+    cprStop();
+    syncCprBar();
+  });
+  if (CPR_NATIVE) window.setInterval(syncCprBar, 1000);
+  syncCprBar();
+}
+
 /* What the Java service calls back into. The page owns the words; the service
    owns the clock. */
 window.__cprNative = {
@@ -6351,4 +6394,7 @@ function wireCpr() {
       cprStart();
     }
   });
+  syncCprBar();
 }
+
+wireCprBar();
