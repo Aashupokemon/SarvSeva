@@ -4183,3 +4183,83 @@ body {
 [data-theme="light"] .cpr-count {
   color: #a35a12;
 }
+
+/* ===== the count's control bar, while the first-aid page is not on screen =====
+   Sits directly on top of the tab bar, so it is in the same place on every
+   page. Shown by syncCprBar() only while the native count is running. */
+.cpr-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  z-index: 96;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: rgba(6, 30, 38, 0.97);
+  border-top: 1px solid rgba(255, 190, 90, 0.42);
+  box-shadow: 0 -12px 26px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.cpr-bar[hidden] {
+  display: none;
+}
+.cpr-bar-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--amber-300);
+  animation: cpr-bar-pulse 1.6s ease-in-out infinite;
+}
+@keyframes cpr-bar-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cpr-bar-dot { animation: none; }
+}
+.cpr-bar-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cpr-bar-stop {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--amber-300);
+  color: #1a1205;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cpr-bar-stop:active {
+  transform: translateY(1px);
+}
+/* The strip is chrome, so the page and the floating dock move out of its way. */
+body.cpr-bar-on {
+  padding-bottom: calc(136px + env(safe-area-inset-bottom, 0px));
+}
+body.cpr-bar-on .dock {
+  bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+}
+[data-theme="light"] .cpr-bar {
+  background: rgba(255, 253, 248, 0.98);
+  border-top-color: rgba(163, 90, 18, 0.32);
+  box-shadow: 0 -12px 26px rgba(9, 52, 62, 0.16);
+}
+[data-theme="light"] .cpr-bar-text {
+  color: #0b3a42;
+}
