@@ -807,6 +807,50 @@ button {
   color: #ffb3a2;
 }
 
+/* --- first-aid timers --- */
+.aid-timer {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--line-soft);
+  background: var(--bg-input);
+}
+.aid-timer-time {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--amber-200);
+}
+.aid-timer-time.is-done {
+  color: var(--bright);
+}
+.aid-timer-meta {
+  margin: 7px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+.aid-timer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 11px;
+}
+.aid-timer-actions .btn {
+  width: 100%;
+}
+.aid-timer-actions [hidden] {
+  display: none;
+}
+[data-theme="light"] .aid-timer {
+  background: #f7f3ea;
+}
+[data-theme="light"] .aid-timer-time {
+  color: #a35a12;
+}
+
 /* --- three-question triage gate --- */
 .triage-card {
   margin: 16px 0 4px;
