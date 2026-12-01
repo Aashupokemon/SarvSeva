@@ -567,6 +567,7 @@ const i18n = {
     cprResumed: "Counting.",
     cprStarted: "Counting. 110 pushes a minute, 30 compressions then 2 breaths.",
     cprStopped: "Stopped.",
+    cprKeyHint: "In the Android app, the volume keys start and stop this count - hold a key to change the volume instead. The count keeps going with the screen off.",
     sketchTab: "Sketch",
     sketchTitle: "Sketch & colour",
     sketchSub: "Pick a drawing, choose a colour and fill the shapes. A quiet way to pass the time.",
@@ -1138,6 +1139,7 @@ const i18n = {
     cprResumed: "गिनती जारी।",
     cprStarted: "गिनती शुरू। 110 दबाव प्रति मिनट, 30 दबाव फिर 2 साँस।",
     cprStopped: "रुका।",
+    cprKeyHint: "Android ऐप में वॉल्यूम बटन इस गिनती को शुरू और बंद करते हैं - आवाज़ बदलनी हो तो बटन दबाए रखें। स्क्रीन बंद होने पर भी गिनती चलती रहती है।",
     sketchTab: "स्केच",
     sketchTitle: "स्केच और रंग भरें",
     sketchSub: "एक चित्र चुनें, रंग चुनें और आकृतियाँ भरें। समय बिताने का एक शांत तरीका।",
@@ -3975,6 +3977,7 @@ function aidHtml(dict, state) {
         <button type="button" class="btn btn-primary" id="cpr-toggle" aria-pressed="false">${escapeHtml(dict.cprStart)}</button>
         <button type="button" class="btn btn-ghost" id="cpr-continue" hidden>${escapeHtml(dict.cprContinue)}</button>
         <p class="hint-line">${escapeHtml(dict.cprNote)}</p>
+        ${CPR_NATIVE ? `<p class="hint-line">${escapeHtml(dict.cprKeyHint)}</p>` : ""}
       </section>
       <div class="aid-list-head">
         <button type="button" class="btn btn-ghost btn-full" id="aid-list-toggle" aria-expanded="${showList}" aria-controls="aid-list">${escapeHtml(showList ? dict.aidHideAll : dict.aidShowAll)}</button>
@@ -5380,7 +5383,14 @@ function initFilmVisibility() {
 }
 
 function wireScreen(screen, dict, state) {
-  if (screen !== "aid" && CPR.running) cprStop();
+  if (screen !== "aid" && CPR.running && !CPR.native) cprStop();
+  if (CPR_NATIVE) {
+    try {
+      window.SarvCpr.screen(screen === "aid", state.locale);
+    } catch (err) {
+      /* the bridge is a nicety; the page works without it */
+    }
+  }
 
   const go = (to) => {
     if (to !== state.screen) state.prev = state.screen;
@@ -5664,7 +5674,13 @@ const FILM_CLIPS = [
 const CPR_BEAT_MS = 60000 / 110;
 const CPR_BREATH_MS = 1200;          // one calm rescue breath
 const CPR_BREATH_TIMEOUT_MS = 6000;  // two breaths plus time to reposition hands
-const CPR = { running: false, timer: 0, ctx: null, beat: 0, cycle: 1, phase: "push" };
+const CPR = { running: false, timer: 0, ctx: null, beat: 0, cycle: 1, phase: "push", native: false };
+
+/* The Android build injects window.SarvCpr. When it is there the beat belongs
+   to a foreground service in Java, not to a WebView timer, so the count keeps
+   going with the screen off and the phone in a pocket. Everything else - the
+   readout, the breath pause, the announcements - is still this page's. */
+const CPR_NATIVE = !!(typeof window !== "undefined" && window.SarvCpr && typeof window.SarvCpr.start === "function");
 
 /* Timer cards: the four first-aid steps that have a real deadline. `marks`
    are seconds elapsed since the clock started, in both directions - a
@@ -6019,6 +6035,15 @@ function cprStep() {
    phase: a tap continues immediately, and a timeout continues anyway for
    anyone whose hands are busy. */
 function cprResume() {
+  if (CPR.native) {
+    if (!CPR.running || CPR.phase !== "breath") return;
+    try {
+      window.SarvCpr.continueNow();
+    } catch (err) {
+      /* the service decides; the paint follows its next beat */
+    }
+    return;
+  }
   if (!CPR.running || CPR.phase !== "breath") return;
   window.clearTimeout(CPR.timer);
   CPR.timer = 0;
@@ -6029,6 +6054,23 @@ function cprResume() {
 }
 
 function cprStart() {
+  if (CPR_NATIVE) {
+    try {
+      window.SarvCpr.start(state.locale);
+      CPR.native = true;
+    } catch (err) {
+      CPR.native = false;
+    }
+    if (CPR.native) {
+      CPR.running = true;
+      CPR.beat = 1;
+      CPR.cycle = 1;
+      CPR.phase = "push";
+      cprPaint();
+      cprAnnounce(i18n[state.locale].cprStarted);
+      return;
+    }
+  }
   if (!CPR.ctx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) {
@@ -6053,6 +6095,14 @@ function cprStart() {
 }
 
 function cprStop() {
+  if (CPR.native) {
+    try {
+      window.SarvCpr.stop();
+    } catch (err) {
+      /* the service may already be gone */
+    }
+    CPR.native = false;
+  }
   CPR.running = false;
   window.clearTimeout(CPR.timer);
   CPR.timer = 0;
@@ -6231,9 +6281,58 @@ function wireAidTimers(dict, state) {
   Object.keys(AID_CLOCKS).forEach(cid => aidClockPaint(cid));
 }
 
+/* What the Java service calls back into. The page owns the words; the service
+   owns the clock. */
+window.__cprNative = {
+  beat(beat, cycle) {
+    if (!CPR.native) return;
+    CPR.running = true;
+    CPR.phase = "push";
+    CPR.beat = beat;
+    CPR.cycle = cycle;
+    cprPaint();
+  },
+  breath(cycle) {
+    if (!CPR.native) return;
+    CPR.phase = "breath";
+    CPR.cycle = cycle;
+    cprPaint();
+    cprAnnounce(i18n[state.locale].cprBreaths);
+  },
+  resumed() {
+    if (!CPR.native) return;
+    CPR.phase = "push";
+    cprPaint();
+    cprAnnounce(i18n[state.locale].cprResumed);
+  },
+  stopped() {
+    if (!CPR.native) return;
+    CPR.native = false;
+    CPR.running = false;
+    CPR.phase = "push";
+    CPR.beat = 0;
+    CPR.cycle = 1;
+    cprPaint();
+    cprAnnounce(i18n[state.locale].cprStopped);
+  }
+};
+
 function wireCpr() {
   const toggle = document.getElementById("cpr-toggle");
   if (!toggle) return;
+  if (CPR_NATIVE && !CPR.running) {
+    /* Coming back to the page mid-arrest: the service is still counting. */
+    let live = false;
+    try {
+      live = window.SarvCpr.running();
+    } catch (err) {
+      live = false;
+    }
+    if (live) {
+      CPR.native = true;
+      CPR.running = true;
+    }
+  }
   if (CPR.running) cprPaint();
   document.getElementById("cpr-continue")?.addEventListener("click", cprResume);
   toggle.addEventListener("click", () => {
